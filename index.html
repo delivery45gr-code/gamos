@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Υπολογισμός Κόστους Μεταφοράς & Επιμέλειας Γάμου</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --ink:#e5e7eb; --muted:#9ca3af;
+      --accent:#22c55e; --accent-2:#3b82f6; --line:#1f2937;
+    }
+    html,body{height:100%;background:linear-gradient(160deg,var(--bg),#060913);}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans";
+         color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;}
+    .wrap{max-width:980px;width:100%;}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden}
+    header{padding:28px 28px 8px}
+    h1{margin:0;font-size:clamp(22px,3.2vw,32px);letter-spacing:.2px}
+    p.sub{margin:8px 0 0;color:var(--muted)}
+    .grid{display:grid;gap:18px;padding:24px;border-top:1px solid var(--line)}
+    @media(min-width:880px){.grid{grid-template-columns:1.1fr .9fr}}
+    .panel{background:#0b1222;border:1px solid var(--line);border-radius:12px;padding:18px}
+    .panel h3{margin:0 0 12px;font-size:16px;color:#cbd5e1}
+    label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
+    input[type="number"]{width:140px;background:#0a0f1d;border:1px solid #1f2a44;color:var(--ink);padding:8px 10px;border-radius:8px}
+    input[type="checkbox"]{transform:scale(1.2)}
+    .hint{font-size:12px;color:var(--muted)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent-2);color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+    .btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+    .totals{display:grid;gap:10px}
+    .pill{display:flex;justify-content:space-between;gap:12px;background:#0a1020;border:1px dashed #203255;padding:10px 12px;border-radius:10px}
+    .grand{font-size:22px;font-weight:800;color:#e2fbe8}
+    .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+    .muted{color:var(--muted)}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .kicker{color:#9ae6b4;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+    small.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b1326;border:1px solid #1b2b54;border-radius:6px;padding:2px 6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="kicker">Calculator</div>
+        <h1>Υπολογισμός Κόστους Μεταφοράς &amp; Επιμέλειας Γάμου</h1>
+        <p class="sub">Βάλε ημέρες, επίλεξε προσωπικό και δρομολόγια· πάρε αυτόματα καθαρή προσφορά με ανάλυση κόστους.</p>
+      </header>
+
+      <div class="grid">
+        <!-- INPUTS -->
+        <section class="panel">
+          <h3>Παράμετροι</h3>
+
+          <div class="row">
+            <label>Ημέρες έργου
+              <input id="days" type="number" min="1" step="1" value="1" />
+            </label>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>Μεταφορά (Van)</h3>
+          <div class="row">
+            <span class="muted">Van + Οδηγός (σταθερό)</span>
+            <span><strong id="baseDay">170,00 €</strong> / μέρα</span>
+          </div>
+          <label>Με Βοηθό Οδηγού (+50 €/μέρα)
+            <input id="helperDriver" type="checkbox" />
+          </label>
+
+          <div class="hr"></div>
+
+          <h3>Επιμέλεια Στολισμού</h3>
+          <label>Με Επιμελητή Στολισμού (+120 €/μέρα)
+            <input id="manager" type="checkbox" />
+          </label>
+
+          <label>Βοηθοί Στολισμού (άτομα × 50 €/μέρα)
+            <input id="decorHelpers" type="number" value="0" min="0" step="1" />
+          </label>
+          <p class="hint">Ορίστε πόσα άτομα θέλετε για γρήγορο στήσιμο σε εκκλησία &amp; δεξίωση.</p>
+
+          <div class="hr"></div>
+
+          <h3>Επιπλέον Δρομολόγια</h3>
+          <label>Αριθμός extra διαδρομών (80 €/δρομολόγιο)
+            <input id="extraTrips" type="number" value="0" min="0" step="1" />
+          </label>
+          <p class="hint">Π.χ. Εκκλησία → Δεξίωση → Άλλος χώρος → Επιστροφή.</p>
+
+          <div class="actions">
+            <button class="btn" id="calcBtn" type="button">Υπολόγισε</button>
+            <button class="btn alt" id="resetBtn" type="button">Καθαρισμός</button>
+          </div>
+        </section>
+
+        <!-- OUTPUTS -->
+        <section class="panel">
+          <h3>Ανάλυση Κόστους</h3>
+
+          <div class="totals">
+            <div class="pill">
+              <span>Κόστος ανά μέρα</span>
+              <strong id="perDay">170,00 €</strong>
+            </div>
+            <div class="pill">
+              <span>Ημέρες</span>
+              <strong id="outDays">1</strong>
+            </div>
+            <div class="pill">
+              <span>Σύνολο ημερών (Κόστος ανά μέρα × Ημέρες)</span>
+              <strong id="daysTotal">170,00 €</strong>
+            </div>
+            <div class="pill">
+              <span>Επιπλέον δρομολόγια</span>
+              <strong id="tripsTotal">0,00 €</strong>
+            </div>
+            <div class="pill grand">
+              <span>Γενικό Σύνολο</span>
+              <span id="grandTotal">170,00 €</span>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>Τι περιλαμβάνει</h3>
+          <ul class="muted" style="margin:8px 0 0 18px;line-height:1.6">
+            <li>Διάθεση Van ανάλογα με τον όγκο αντικειμένων (εκκλησία &amp; δεξίωση).</li>
+            <li>Οδηγός Van (παραλαβή → χώρος εκδήλωσης → επιστροφή).</li>
+            <li>Δυνατότητα επιπλέον βοηθών για φόρτωμα/ξεφόρτωμα &amp; στήσιμο.</li>
+            <li>Επιμελητής στολισμού για επίβλεψη concept (προαιρετικά).</li>
+            <li>Extra δρομολόγια μεταξύ χώρων εφόσον ζητηθούν.</li>
+          </ul>
+
+          <p class="hint" style="margin-top:10px">
+            Σταθερές τιμές (ανά μέρα): <small class="code">Van 120€</small>,
+            <small class="code">Οδηγός 50€</small>,
+            <small class="code">Βοηθός Οδηγού +50€ (προαιρετικό)</small>,
+            <small class="code">Επιμελητής +120€ (προαιρετικό)</small>,
+            <small class="code">Βοηθός Στολισμού +50€/άτομο (προαιρετικό)</small>.
+            Επιπλέον διαδρομή: <small class="code">80€</small>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----- ΣΤΑΘΕΡΕΣ ΚΟΣΤΟΥ -----
+    const COSTS = {
+      van: 120,
+      driver: 50,
+      helperDriver: 50,
+      manager: 120,
+      decorHelper: 50,
+      extraTrip: 80
+    };
+
+    // Formatter νομίσματος με fallback (χωρίς ειδικούς χαρακτήρες σε όνομα)
+    function formatEUR(value){
+      try { return new Intl.NumberFormat('el-GR', { style:'currency', currency:'EUR' }).format(Number(value)); }
+      catch { return Number(value).toFixed(2).replace('.', ',') + ' €'; }
+    }
+
+    // Elements
+    const daysEl = document.getElementById('days');
+    const helperDriverEl = document.getElementById('helperDriver');
+    const managerEl = document.getElementById('manager');
+    const decorHelpersEl = document.getElementById('decorHelpers');
+    const extraTripsEl = document.getElementById('extraTrips');
+
+    const perDayEl = document.getElementById('perDay');
+    const outDaysEl = document.getElementById('outDays');
+    const daysTotalEl = document.getElementById('daysTotal');
+    const tripsTotalEl = document.getElementById('tripsTotal');
+    const grandTotalEl = document.getElementById('grandTotal');
+    const baseDayEl = document.getElementById('baseDay');
+
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Βασικό κόστος/μέρα (Van + Οδηγός)
+    const BASE_PER_DAY = COSTS.van + COSTS.driver;
+    baseDayEl.textContent = formatEUR(BASE_PER_DAY);
+
+    function calc() {
+      const days = Math.max(1, parseInt(daysEl.value || '1', 10));
+      const helperDriver = helperDriverEl.checked ? COSTS.helperDriver : 0;
+      const manager = managerEl.checked ? COSTS.manager : 0;
+      const decorHelpers = Math.max(0, parseInt(decorHelpersEl.value || '0', 10)) * COSTS.decorHelper;
+      const extraTrips = Math.max(0, parseInt(extraTripsEl.value || '0', 10)) * COSTS.extraTrip;
+
+      const perDay = BASE_PER_DAY + helperDriver + manager + decorHelpers;
+      const daysTotal = perDay * days;
+      const grand = daysTotal + extraTrips;
+
+      perDayEl.textContent   = formatEUR(perDay);
+      outDaysEl.textContent  = String(days);
+      daysTotalEl.textContent= formatEUR(daysTotal);
+      tripsTotalEl.textContent = formatEUR(extraTrips);
+      grandTotalEl.textContent = formatEUR(grand);
+    }
+
+    function resetForm() {
+      daysEl.value = 1;
+      helperDriverEl.checked = false;
+      managerEl.checked = false;
+      decorHelpersEl.value = 0;
+      extraTripsEl.value = 0;
+      calc();
+    }
+
+    // Live υπολογισμοί
+    [daysEl, helperDriverEl, managerEl, decorHelpersEl, extraTripsEl].forEach(el => {
+      el.addEventListener('input', calc);
+      el.addEventListener('change', calc);
+    });
+    calcBtn.addEventListener('click', calc);
+    resetBtn.addEventListener('click', resetForm);
+
+    // αρχικοί υπολογισμοί
+    calc();
+  </script>
+</body>
+</html>
